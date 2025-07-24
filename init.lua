@@ -57,6 +57,9 @@ require('lazy').setup({
   -- [[ Syntax and Language Plugins ]]
   require 'plugins.tree-sitter',
 
+  -- [[ Rust Plugins ]]
+  require 'plugins.rust-analyzer',
+
   -- [[ Debugging Plugins ]]
   -- require 'plugins.debug',
 }, {
