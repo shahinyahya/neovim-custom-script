@@ -1,7 +1,7 @@
 return {
   'nvim-telescope/telescope.nvim',
   event = 'VimEnter',
-  branch = '0.1.x',
+  branch = 'master',
   dependencies = {
     'nvim-lua/plenary.nvim',
     {
@@ -18,6 +18,12 @@ return {
   -- See `:help telescope` and `:help telescope.setup()`
   config = function()
     require('telescope').setup {
+      defaults = {
+        -- Disable tree sitter preview as workload
+        preview = {
+          treesitter = false,
+        },
+      },
       extensions = {
         ['ui-select'] = {
           require('telescope.themes').get_dropdown(),
