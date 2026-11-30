@@ -71,3 +71,7 @@ vim.opt.softtabstop = 4
 
 -- Hide commandline space, as well as hide output automatically
 vim.opt.cmdheight = 0
+
+-- Open files with all folds expanded (close them manually with zc / zM)
+vim.o.foldlevel = 99
+vim.o.foldlevelstart = 99

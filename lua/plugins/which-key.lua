@@ -43,7 +43,7 @@ return {
     spec = {
       { '<leader>b', group = '[B]uffer' },
       { '<leader>c', group = '[C]ode', mode = { 'n', 'x' } },
-      { '<leader>d', group = '[D]ocument' },
+      { '<leader>d', group = '[D]ebug / [D]ocument' },
       { '<leader>r', group = '[R]ename' },
       { '<leader>s', group = '[S]earch' },
       { '<leader>w', group = '[W]orkspace' },
@@ -51,6 +51,7 @@ return {
       { '<leader>g', group = '[G]it' },
       { '<leader>f', group = '[F]ind' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
+      { '<leader>a', group = '[A]I (Claude)', mode = { 'n', 'v' } },
     },
   },
 }

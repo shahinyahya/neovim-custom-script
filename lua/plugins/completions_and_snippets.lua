@@ -33,6 +33,7 @@ return {
     --  into multiple repos for maintenance purposes.
     'hrsh7th/cmp-nvim-lsp',
     'hrsh7th/cmp-path',
+    'hrsh7th/cmp-buffer',
   },
   config = function()
     -- See `:help cmp`
@@ -47,6 +48,10 @@ return {
         end,
       },
       completion = { completeopt = 'menu,menuone,noinsert' },
+      window = {
+        completion = cmp.config.window.bordered(),
+        documentation = cmp.config.window.bordered(),
+      },
 
       -- For an understanding of why these mappings were
       -- chosen, you will need to read `:help ins-completion`
@@ -70,7 +75,17 @@ return {
         -- If you prefer more traditional completion keymaps,
         -- you can uncomment the following lines
         ['<CR>'] = cmp.mapping.confirm { select = true },
-        ['<Tab>'] = cmp.mapping.select_next_item(),
+        -- <Tab>: next item when the menu is open, otherwise accept a Copilot suggestion
+        ['<Tab>'] = cmp.mapping(function(fallback)
+          local ok, copilot = pcall(require, 'copilot.suggestion')
+          if cmp.visible() then
+            cmp.select_next_item()
+          elseif ok and copilot.is_visible() then
+            copilot.accept()
+          else
+            fallback()
+          end
+        end, { 'i', 's' }),
         ['<S-Tab>'] = cmp.mapping.select_prev_item(),
 
         -- Manually trigger a completion from nvim-cmp.
@@ -107,9 +122,9 @@ return {
           group_index = 0,
         },
         { name = 'nvim_lsp' },
-        { name = 'buffer' },
         { name = 'luasnip' },
         { name = 'path' },
+        { name = 'buffer', keyword_length = 3 },
       },
     }
   end,

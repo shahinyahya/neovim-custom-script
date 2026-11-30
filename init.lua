@@ -4,6 +4,8 @@ require 'options'
 require 'autocmds'
 require 'keymaps'
 require 'user_commands'
+require 'cheatsheet' -- :Cheatsheet hand-written keymap board
+require 'keymap_list' -- <leader>? VS Code-style list of ALL keymaps
 
 -- [[ Install `lazy.nvim` plugin manager ]]
 --    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
@@ -33,15 +35,20 @@ require('lazy').setup({
   require 'plugins.mini',
   require 'plugins.which-key',
   require 'plugins.todo',
+  require 'plugins.bufferline', -- VS Code-style tabs
+  require 'plugins.multicursor', -- VS Code-style multiple cursors
 
   -- [[ Git Plugins ]]
-  require 'plugins.lazygit',
+  require 'plugins.lazygit', -- lazygit + diffview + git-conflict
   require 'plugins.gitsigns',
+
+  -- [[ AI Plugins ]]
+  require 'plugins.ai', -- Claude Code + Copilot
 
   -- [[ File Management Plugins ]]
   require 'plugins.oil',
   require 'plugins.telescope',
-  -- require 'plugins.neo-tree',
+  require 'plugins.neo-tree', -- VS Code-style sidebar (⌘B)
 
   -- [[ LSP and Code Intelligence Plugins ]]
   require 'plugins.lazydev',
@@ -55,15 +62,18 @@ require('lazy').setup({
   require 'plugins.completions_and_snippets',
 
   -- [[ Syntax and Language Plugins ]]
-  require 'plugins.tree-sitter',
+  require 'plugins.tree-sitter', -- + autotag (HTML/JSX) + ts-comments
 
   -- [[ Rust Plugins ]]
   require 'plugins.rust-analyzer',
 
   -- [[ Debugging Plugins ]]
-  -- require 'plugins.debug',
+  require 'plugins.debug', -- nvim-dap: JS/TS (Node + Chrome), Go
 }, {
+  rocks = { enabled = false }, -- no plugin needs luarocks
+  change_detection = { notify = false },
   ui = {
+    border = 'rounded',
     -- If you are using a Nerd Font: set icons to an empty table which will use the
     -- default lazy.nvim defined Nerd Font icons, otherwise define a unicode icons table
     icons = vim.g.have_nerd_font and {} or {

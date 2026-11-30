@@ -1,146 +1,154 @@
--- debug.lua
+-- Debugging (nvim-dap) — VS Code-style keys.
 --
--- Shows how to use the DAP plugin to debug your code.
+-- JS/TS (Node, browser via Chrome, React/Vue/Next...) uses vscode-js-debug from Mason (`js-debug-adapter`),
+-- the same debugger VS Code ships. A project's `.vscode/launch.json` is picked up automatically.
 --
--- Primarily focused on configuring the debugger for Go, but can
--- be extended to other languages as well.
+-- Note: on a Mac keyboard F-keys need `fn` unless you enable
+-- System Settings → Keyboard → "Use F1, F2, etc. keys as standard function keys".
+-- The <leader>d… keys work either way.
+
+local has_go = vim.fn.executable 'go' == 1
+
+local function dap(fn, ...)
+  local args = { ... }
+  return function()
+    require('dap')[fn](unpack(args))
+  end
+end
+
 return {
-  -- NOTE: Yes, you can install new plugins here!
   'mfussenegger/nvim-dap',
-  -- NOTE: And you can specify dependencies as well
   dependencies = {
-    -- Creates a beautiful debugger UI
     'rcarriga/nvim-dap-ui',
-
-    -- Required dependency for nvim-dap-ui
     'nvim-neotest/nvim-nio',
-
-    -- Installs the debug adapters for you
-    'williamboman/mason.nvim',
-    'jay-babu/mason-nvim-dap.nvim',
-
-    -- Add your own debuggers here
-    'leoluz/nvim-dap-go',
+    { 'theHamsta/nvim-dap-virtual-text', opts = {} },
+    { 'leoluz/nvim-dap-go', cond = has_go },
   },
   keys = {
-    -- Basic debugging keymaps, feel free to change to your liking!
+    -- VS Code keys
+    { '<F5>', dap 'continue', desc = 'Debug: Start/Continue' },
+    { '<S-F5>', dap 'terminate', desc = 'Debug: Stop' },
+    { '<F9>', dap 'toggle_breakpoint', desc = 'Debug: Toggle breakpoint' },
+    { '<F10>', dap 'step_over', desc = 'Debug: Step over' },
+    { '<F11>', dap 'step_into', desc = 'Debug: Step into' },
+    { '<S-F11>', dap 'step_out', desc = 'Debug: Step out' },
+    -- Leader keys (no fn key needed)
+    { '<leader>db', dap 'toggle_breakpoint', desc = '[D]ebug: toggle [b]reakpoint' },
     {
-      '<F5>',
-      function()
-        require('dap').continue()
-      end,
-      desc = 'Debug: Start/Continue',
-    },
-    {
-      '<F1>',
-      function()
-        require('dap').step_into()
-      end,
-      desc = 'Debug: Step Into',
-    },
-    {
-      '<F2>',
-      function()
-        require('dap').step_over()
-      end,
-      desc = 'Debug: Step Over',
-    },
-    {
-      '<F3>',
-      function()
-        require('dap').step_out()
-      end,
-      desc = 'Debug: Step Out',
-    },
-    {
-      '<leader>b',
-      function()
-        require('dap').toggle_breakpoint()
-      end,
-      desc = 'Debug: Toggle Breakpoint',
-    },
-    {
-      '<leader>B',
+      '<leader>dB',
       function()
         require('dap').set_breakpoint(vim.fn.input 'Breakpoint condition: ')
       end,
-      desc = 'Debug: Set Breakpoint',
+      desc = '[D]ebug: conditional [B]reakpoint',
     },
-    -- Toggle to see last session result. Without this, you can't see session output in case of unhandled exception.
+    { '<leader>dc', dap 'continue', desc = '[D]ebug: start/[c]ontinue' },
+    { '<leader>dn', dap 'step_over', desc = '[D]ebug: step over ([n]ext)' },
+    { '<leader>di', dap 'step_into', desc = '[D]ebug: step [i]nto' },
+    { '<leader>do', dap 'step_out', desc = '[D]ebug: step [o]ut' },
+    { '<leader>dl', dap 'run_last', desc = '[D]ebug: run [l]ast' },
+    { '<leader>dt', dap 'terminate', desc = '[D]ebug: [t]erminate' },
+    { '<leader>dr', dap 'repl.toggle', desc = '[D]ebug: toggle [R]EPL' },
     {
-      '<F7>',
+      '<leader>du',
       function()
         require('dapui').toggle()
       end,
-      desc = 'Debug: See last session result.',
+      desc = '[D]ebug: toggle [U]I',
+    },
+    {
+      '<leader>de',
+      function()
+        require('dapui').eval()
+      end,
+      mode = { 'n', 'x' },
+      desc = '[D]ebug: [e]valuate expression',
     },
   },
   config = function()
     local dap = require 'dap'
     local dapui = require 'dapui'
 
-    require('mason-nvim-dap').setup {
-      -- Makes a best effort to setup the various debuggers with
-      -- reasonable debug configurations
-      automatic_installation = true,
-
-      -- You can provide additional configuration to the handlers,
-      -- see mason-nvim-dap README for more information
-      handlers = {},
-
-      -- You'll need to check that you have the required things installed
-      -- online, please don't ask me how to install them :)
-      ensure_installed = {
-        -- Update this to ensure that you have the debuggers for the langs you want
-        'delve',
-      },
-    }
-
-    -- Dap UI setup
-    -- For more information, see |:help nvim-dap-ui|
-    dapui.setup {
-      -- Set icons to characters that are more likely to work in every terminal.
-      --    Feel free to remove or use ones that you like more! :)
-      --    Don't feel like these are good choices.
-      icons = { expanded = '▾', collapsed = '▸', current_frame = '*' },
-      controls = {
-        icons = {
-          pause = '⏸',
-          play = '▶',
-          step_into = '⏎',
-          step_over = '⏭',
-          step_out = '⏮',
-          step_back = 'b',
-          run_last = '▶▶',
-          terminate = '⏹',
-          disconnect = '⏏',
-        },
-      },
-    }
-
-    -- Change breakpoint icons
-    -- vim.api.nvim_set_hl(0, 'DapBreak', { fg = '#e51400' })
-    -- vim.api.nvim_set_hl(0, 'DapStop', { fg = '#ffcc00' })
-    -- local breakpoint_icons = vim.g.have_nerd_font
-    --     and { Breakpoint = '', BreakpointCondition = '', BreakpointRejected = '', LogPoint = '', Stopped = '' }
-    --   or { Breakpoint = '●', BreakpointCondition = '⊜', BreakpointRejected = '⊘', LogPoint = '◆', Stopped = '⭔' }
-    -- for type, icon in pairs(breakpoint_icons) do
-    --   local tp = 'Dap' .. type
-    --   local hl = (type == 'Stopped') and 'DapStop' or 'DapBreak'
-    --   vim.fn.sign_define(tp, { text = icon, texthl = hl, numhl = hl })
-    -- end
-
+    dapui.setup()
     dap.listeners.after.event_initialized['dapui_config'] = dapui.open
     dap.listeners.before.event_terminated['dapui_config'] = dapui.close
     dap.listeners.before.event_exited['dapui_config'] = dapui.close
 
-    -- Install golang specific config
-    require('dap-go').setup {
-      delve = {
-        -- On Windows delve must be run attached or it crashes.
-        -- See https://github.com/leoluz/nvim-dap-go/blob/main/README.md#configuring
-        detached = vim.fn.has 'win32' == 0,
+    -- Gutter signs
+    vim.api.nvim_set_hl(0, 'DapBreak', { fg = '#e51400' })
+    vim.api.nvim_set_hl(0, 'DapStop', { fg = '#ffcc00' })
+    local icons = vim.g.have_nerd_font
+        and { Breakpoint = '', BreakpointCondition = '', BreakpointRejected = '', LogPoint = '', Stopped = '' }
+      or { Breakpoint = '●', BreakpointCondition = '⊜', BreakpointRejected = '⊘', LogPoint = '◆', Stopped = '⭔' }
+    for type, icon in pairs(icons) do
+      local hl = type == 'Stopped' and 'DapStop' or 'DapBreak'
+      vim.fn.sign_define('Dap' .. type, { text = icon, texthl = hl, numhl = hl })
+    end
+
+    -- [[ JavaScript / TypeScript (vscode-js-debug) ]]
+    local js_debug = vim.fn.stdpath 'data' .. '/mason/packages/js-debug-adapter/js-debug/src/dapDebugServer.js'
+    local server = {
+      type = 'server',
+      host = 'localhost',
+      port = '${port}',
+      executable = { command = 'node', args = { js_debug, '${port}' } },
+    }
+    dap.adapters['pwa-node'] = server
+    dap.adapters['pwa-chrome'] = server
+    -- Allow `"type": "node"` / `"type": "chrome"` from VS Code launch.json files
+    for alias, real in pairs { node = 'pwa-node', chrome = 'pwa-chrome' } do
+      dap.adapters[alias] = vim.tbl_extend('force', server, {
+        enrich_config = function(config, on_config)
+          on_config(vim.tbl_extend('force', config, { type = real }))
+        end,
+      })
+    end
+
+    local js_configs = {
+      {
+        type = 'pwa-node',
+        request = 'launch',
+        name = 'Node: run current file',
+        program = '${file}', -- Node 22+ runs .ts files directly
+        cwd = '${workspaceFolder}',
+        sourceMaps = true,
+      },
+      {
+        type = 'pwa-node',
+        request = 'launch',
+        name = 'Node: npm run dev',
+        runtimeExecutable = 'npm',
+        runtimeArgs = { 'run', 'dev' },
+        cwd = '${workspaceFolder}',
+        sourceMaps = true,
+        console = 'integratedTerminal',
+      },
+      {
+        type = 'pwa-node',
+        request = 'attach',
+        name = 'Node: attach to process',
+        processId = function()
+          return require('dap.utils').pick_process()
+        end,
+        cwd = '${workspaceFolder}',
+      },
+      {
+        type = 'pwa-chrome',
+        request = 'launch',
+        name = 'Chrome: debug frontend (localhost)',
+        url = function()
+          return vim.fn.input('URL: ', 'http://localhost:5173')
+        end,
+        webRoot = '${workspaceFolder}',
+        sourceMaps = true,
       },
     }
+    for _, ft in ipairs { 'javascript', 'typescript', 'javascriptreact', 'typescriptreact', 'vue', 'svelte' } do
+      dap.configurations[ft] = js_configs
+    end
+
+    -- [[ Go ]]
+    if has_go then
+      require('dap-go').setup()
+    end
   end,
 }

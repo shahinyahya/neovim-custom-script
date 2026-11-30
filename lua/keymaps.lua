@@ -6,7 +6,45 @@
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
 -- Diagnostic keymaps
--- vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Show line diagnostics' })
+
+-- Save with Cmd-S style muscle memory (works in terminal as <C-s> too)
+vim.keymap.set({ 'n', 'x' }, '<C-s>', '<cmd>w<cr>', { desc = 'Save file' })
+
+-- Move selected lines up/down (⌥j / ⌥k)
+vim.keymap.set('x', '<M-j>', ":m '>+1<CR>gv=gv", { desc = 'Move selection down', silent = true })
+vim.keymap.set('x', '<M-k>', ":m '<-2<CR>gv=gv", { desc = 'Move selection up', silent = true })
+
+-- Keep visual selection when indenting
+vim.keymap.set('x', '<', '<gv')
+vim.keymap.set('x', '>', '>gv')
+
+-- [[ VS Code-style ⌘ shortcuts ]]
+-- Ghostty forwards ⌘ keys it doesn't use itself to Neovim as <D-…> (kitty keyboard protocol).
+local tb = function(picker, opts)
+  return function()
+    require('telescope.builtin')[picker](opts)
+  end
+end
+vim.keymap.set({ 'n', 'i', 'x' }, '<D-s>', '<cmd>w<cr>', { desc = 'Save file (⌘S)' })
+vim.keymap.set('n', '<D-p>', tb 'find_files', { desc = 'Go to file (⌘P)' })
+vim.keymap.set('n', '<D-P>', tb 'commands', { desc = 'Command palette (⌘⇧P)' })
+vim.keymap.set('n', '<D-F>', tb 'live_grep', { desc = 'Search in project (⌘⇧F)' })
+vim.keymap.set('n', '<D-O>', tb 'lsp_document_symbols', { desc = 'Go to symbol (⌘⇧O)' })
+vim.keymap.set('n', '<D-/>', 'gcc', { remap = true, desc = 'Toggle comment (⌘/)' })
+vim.keymap.set('x', '<D-/>', 'gc', { remap = true, desc = 'Toggle comment (⌘/)' })
+vim.keymap.set('i', '<D-/>', '<C-o>gcc', { remap = true, desc = 'Toggle comment (⌘/)' })
+vim.keymap.set({ 'n', 'x' }, '<D-.>', vim.lsp.buf.code_action, { desc = 'Quick fix (⌘.)' })
+vim.keymap.set({ 'n', 't' }, '<D-b>', '<cmd>Neotree toggle reveal<cr>', { desc = 'Toggle sidebar (⌘B)' })
+vim.keymap.set({ 'n', 'i', 't' }, '<D-j>', '<cmd>ToggleTerm<cr>', { desc = 'Toggle terminal (⌘J)' })
+
+-- Copy current file path (relative to cwd) to the macOS clipboard
+vim.keymap.set('n', '<leader>by', function()
+  local path = vim.fn.expand '%:.'
+  vim.fn.setreg('+', path)
+  vim.notify('Copied: ' .. path)
+end, { desc = '[B]uffer: [Y]ank file path' })
 
 -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
 -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
