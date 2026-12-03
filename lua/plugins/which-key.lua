@@ -52,6 +52,7 @@ return {
       { '<leader>f', group = '[F]ind' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
       { '<leader>a', group = '[A]I (Claude)', mode = { 'n', 'v' } },
+      { '<leader>l', group = '[L]aravel' },
     },
   },
 }

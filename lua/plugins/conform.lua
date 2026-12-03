@@ -61,6 +61,8 @@ return {
       python = { 'ruff_organize_imports', 'ruff_format' },
       go = { 'goimports', 'gofumpt' },
       rust = { 'rustfmt', lsp_format = 'fallback' },
+      php = { 'pint', lsp_format = 'fallback' },
+      blade = { 'blade-formatter' },
       sh = { 'shfmt' },
       bash = { 'shfmt' },
       zsh = { 'shfmt' },

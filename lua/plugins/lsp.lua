@@ -55,6 +55,7 @@ local servers = {
   },
   eslint = {}, -- ESLint as an LSP: diagnostics + `:LspEslintFixAll`
   html = {
+    filetypes = { 'html', 'blade' },
     settings = {
       html = {
         format = { templating = true, wrapLineLength = 120, wrapAttributes = 'auto' },
@@ -64,7 +65,12 @@ local servers = {
   },
   cssls = {},
   tailwindcss = {}, -- only attaches in projects with a tailwind config
-  emmet_language_server = {},
+  emmet_language_server = {
+    filetypes = {
+      'astro', 'css', 'eruby', 'html', 'htmlangular', 'htmldjango', 'javascriptreact',
+      'less', 'sass', 'scss', 'svelte', 'typescriptreact', 'vue', 'blade',
+    },
+  },
   jsonls = {
     settings = { json = { validate = { enable = true } } },
   },
@@ -107,7 +113,10 @@ end
 
 -- Formatters / linters installed through Mason (used by conform.nvim / nvim-lint)
 -- plus debug adapters (used by nvim-dap, see plugins/debug.lua)
-local tools = { 'stylua', 'prettierd', 'shfmt', 'js-debug-adapter' }
+local tools = { 'stylua', 'prettierd', 'shfmt', 'js-debug-adapter', 'blade-formatter' }
+if has 'composer' then
+  table.insert(tools, 'pint') -- Laravel's PHP formatter (a project's own vendor/bin/pint wins)
+end
 if has 'go' then
   vim.list_extend(tools, { 'goimports', 'gofumpt', 'delve' })
 end

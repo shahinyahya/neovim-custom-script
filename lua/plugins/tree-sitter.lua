@@ -7,6 +7,8 @@ local parsers = {
   'html', 'css', 'scss', 'javascript', 'typescript', 'tsx', 'jsdoc', 'json', 'vue', 'svelte', 'astro', 'graphql',
   -- backend / config
   'python', 'go', 'gomod', 'gosum', 'rust', 'php', 'phpdoc', 'sql', 'java',
+  -- laravel (blade templates inject php_only for {{ }} / @php blocks)
+  'blade', 'php_only',
   'yaml', 'toml', 'dockerfile', 'make', 'http', 'prisma',
   -- git
   'git_config', 'git_rebase', 'gitattributes', 'gitcommit', 'gitignore',

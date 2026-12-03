@@ -67,6 +67,9 @@ require('lazy').setup({
   -- [[ Rust Plugins ]]
   require 'plugins.rust-analyzer',
 
+  -- [[ Laravel / Blade ]]
+  require 'plugins.laravel',
+
   -- [[ Debugging Plugins ]]
   require 'plugins.debug', -- nvim-dap: JS/TS (Node + Chrome), Go
 }, {
