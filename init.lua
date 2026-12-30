@@ -63,6 +63,7 @@ require('lazy').setup({
 
   -- [[ Syntax and Language Plugins ]]
   require 'plugins.tree-sitter', -- + autotag (HTML/JSX) + ts-comments
+  require 'plugins.render-markdown', -- pretty Markdown/README rendering in the buffer
 
   -- [[ Rust Plugins ]]
   require 'plugins.rust-analyzer',
